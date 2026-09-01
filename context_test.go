@@ -76,7 +76,7 @@ func TestContextWithCancel(t *testing.T) {
 	fmt.Println("Total Goroutine:", runtime.NumGoroutine()) // 3
 
 	for n := range destination {
-		fmt.Println("Counter:", n)
+		fmt.Println("Counter:", n) 
 		if n == 10 {
 			break
 		}
@@ -89,4 +89,40 @@ func TestContextWithCancel(t *testing.T) {
 
 	// kenapa bisa berkurang? 
 	// karena kita sudah memanggil cancel() yang akan menghentikan goroutine yang berjalan di CreateCounter
+}
+
+func TestContextWithTimeout(t *testing.T) {
+	fmt.Println("Total Goroutine:", runtime.NumGoroutine()) // 2
+	
+	parent := context.Background()
+	ctx, cancel := context.WithTimeout(parent, 5 * time.Second)
+	
+	defer cancel() // untuk memastikan cancel() dipanggil walaupun timeout belum habis
+	
+	destination := CreateCounter(ctx)
+	fmt.Println("Total Goroutine:", runtime.NumGoroutine()) // 3
+
+	for n := range destination {
+		fmt.Println("Counter:", n) 
+	}
+
+	fmt.Println("Total Goroutine:", runtime.NumGoroutine()) // 2
+}
+
+func TestContextWithDeadline(t *testing.T) {
+	fmt.Println("Total Goroutine:", runtime.NumGoroutine()) // 2
+	
+	parent := context.Background()
+	ctx, cancel := context.WithDeadline(parent, time.Now().Add(5 * time.Second)) // 5 detik dari sekarang
+	
+	defer cancel()
+	
+	destination := CreateCounter(ctx)
+	fmt.Println("Total Goroutine:", runtime.NumGoroutine()) // 3
+
+	for n := range destination {
+		fmt.Println("Counter:", n) 
+	}
+
+	fmt.Println("Total Goroutine:", runtime.NumGoroutine()) // 
 }
